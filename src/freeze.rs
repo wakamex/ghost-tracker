@@ -262,6 +262,37 @@ fn num_rows(path: &Path) -> Result<i64> {
 
 /// Rewrite a complete day by event type, check the counts, then drop segments that hold nothing newer.
 pub fn freeze_day(conn: &Connection, root: &Path, day: &str, ping: &dyn Fn()) -> Result<(i64, i64, i64)> {
+    let (tmp, out) = (root.join("days").join(format!("{day}.tmp")), root.join("days").join(day));
+    for stale in [&tmp, &out] {
+        let _ = std::fs::remove_dir_all(stale); // left by an interrupted freeze; its segments are still here
+    }
+    let (n_tx, n_events, segments) = write_day(conn, root, day, &tmp, ping)?;
+    std::fs::rename(&tmp, &out)?;
+    let size: i64 = std::fs::read_dir(&out)?.map(|e| e.and_then(|e| e.metadata()).map(|m| m.len() as i64)).sum::<Result<_, _>>()?;
+    conn.execute("INSERT INTO days VALUES (?, ?, ?, ?)", params![day, n_tx, n_events, size])?;
+    let end = day_ms(day)? + DAY_MS;
+    for (lo, last_ms) in segments {
+        if last_ms < end {
+            let _ = std::fs::remove_file(root.join("segments").join(format!("{lo}.parquet")));
+        }
+    }
+    Ok((n_tx, n_events, size))
+}
+
+/// Write a day's files, as far as the stored segments go, into `dir` without touching the index or the segments:
+/// today's data so far, for publishing before the day is frozen.
+pub fn export_day(conn: &Connection, root: &Path, day: &str, dir: &Path) -> Result<(i64, i64)> {
+    let _ = std::fs::remove_dir_all(dir);
+    let (n_tx, n_events, _) = write_day(conn, root, day, dir, &|| {})?;
+    Ok((n_tx, n_events))
+}
+
+/// Transactions, events, and the (lo, last_ms) of each segment read.
+type Written = (i64, i64, Vec<(i64, i64)>);
+
+/// The day's transactions and events from every segment that overlaps it, written into `dir` as one file of
+/// transactions and one per event type, with the counts checked. Returns the counts and the segments read.
+fn write_day(conn: &Connection, root: &Path, day: &str, dir: &Path, ping: &dyn Fn()) -> Result<Written> {
     let (start, end) = (day_ms(day)?, day_ms(day)? + DAY_MS);
     let segments: Vec<(i64, i64)> = conn
         .prepare("SELECT lo, last_ms FROM segments WHERE first_ms < ? AND last_ms >= ? ORDER BY lo")?
@@ -312,11 +343,8 @@ pub fn freeze_day(conn: &Connection, root: &Path, day: &str, ping: &dyn Fn()) ->
         }
     }
 
-    let (tmp, out) = (root.join("days").join(format!("{day}.tmp")), root.join("days").join(day));
-    for stale in [&tmp, &out] {
-        let _ = std::fs::remove_dir_all(stale); // left by an interrupted freeze; its segments are still here
-    }
-    std::fs::create_dir_all(&tmp)?;
+    let tmp = dir;
+    std::fs::create_dir_all(tmp)?;
     write(&tx_batch(&transactions, false)?, &tmp.join("transactions.parquet"), &["checkpoint", "ts_ms"])?;
     let mut written = 0;
     for (name, parts) in events {
@@ -330,15 +358,7 @@ pub fn freeze_day(conn: &Connection, root: &Path, day: &str, ping: &dyn Fn()) ->
     if written != n_events || num_rows(&tmp.join("transactions.parquet"))? != n_tx {
         bail!("frozen day {day} holds {written} events, expected {n_events}");
     }
-    std::fs::rename(&tmp, &out)?;
-    let size: i64 = std::fs::read_dir(&out)?.map(|e| e.and_then(|e| e.metadata()).map(|m| m.len() as i64)).sum::<Result<_, _>>()?;
-    conn.execute("INSERT INTO days VALUES (?, ?, ?, ?)", params![day, n_tx, n_events, size])?;
-    for (lo, last_ms) in segments {
-        if last_ms < end {
-            let _ = std::fs::remove_file(root.join("segments").join(format!("{lo}.parquet")));
-        }
-    }
-    Ok((n_tx, n_events, size))
+    Ok((n_tx, n_events, segments))
 }
 
 #[cfg(test)]

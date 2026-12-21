@@ -5,6 +5,7 @@ mod fetch;
 mod freeze;
 mod graphql;
 mod pyjson;
+mod seed;
 mod store;
 
 use std::path::{Path, PathBuf};
@@ -55,8 +56,22 @@ enum Command {
         #[arg(long = "endpoint", default_value = config::DEFAULT_ENDPOINT)]
         endpoints: Vec<String>,
     },
+    /// Write a day's files (YYYY-MM-DD), as far as the stored segments go, into a folder without changing the
+    /// capture: today's data so far, for publishing before the day is frozen.
+    ExportDay {
+        day: String,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Freeze one UTC day (YYYY-MM-DD) from the stored segments, whether or not it is complete.
     FreezeDay { day: String },
+    /// Start an empty data folder from a published mirror's frozen days and index, then run `capture` to fill in
+    /// the rest from the chain.
+    Seed {
+        /// The mirror's base URL; it serves manifest.json, index.sqlite and days/.
+        #[arg(long, default_value = "https://data.waka.mx")]
+        from: String,
+    },
     /// Print coverage, size and frozen days as JSON.
     Status {
         #[arg(long, default_value_t = config::CYCLE8_START)]
@@ -195,12 +210,19 @@ fn main() -> Result<()> {
             println!("stored {} transactions for checkpoints {lo} to {hi}", rows.len());
             Ok(())
         }
+        Command::ExportDay { day, out } => {
+            let conn = Connection::open_with_flags(cli.root.join("index.sqlite"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+            let (txs, events) = freeze::export_day(&conn, &cli.root, &day, &out)?;
+            println!("exported {day}: {txs} transactions, {events} events");
+            Ok(())
+        }
         Command::FreezeDay { day } => {
             let conn = store::open_index(&cli.root)?;
             let (txs, events, bytes) = freeze::freeze_day(&conn, &cli.root, &day, &|| {})?;
             println!("froze {day}: {txs} transactions, {events} events, {bytes} bytes");
             Ok(())
         }
+        Command::Seed { from } => seed::seed(&cli.root, &from),
         Command::Status { start } => {
             println!("{}", serde_json::to_string_pretty(&status(&cli.root, start)?)?);
             Ok(())

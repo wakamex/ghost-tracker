@@ -54,6 +54,24 @@ JOIN read_parquet('days/2026-12-19/transactions.parquet', file_row_number = true
 GROUP BY 1 ORDER BY 2 DESC LIMIT 10;
 ```
 
+## Download the data
+
+A mirror of the capture since Cycle 8 began is at https://data.waka.mx, refreshed every hour:
+
+- `manifest.json` lists every file with its size and SHA-256, and the capture's status.
+- `days/YYYY-MM-DD/*.parquet` are the frozen days. They never change.
+- `partial/YYYY-MM-DD/*.parquet` is today so far, in the same format, replaced every hour and removed once the day is frozen.
+- `segments/*.parquet` and `index.sqlite` are what a capture needs to carry on from the mirror.
+
+To start your own capture from the mirror instead of backfilling from the chain:
+
+```sh
+ghost-tracker seed      # downloads and checks everything in the manifest, about 150 MB, in a minute or so
+ghost-tracker capture   # carries on from where the mirror's snapshot ends
+```
+
+`seed` needs an empty data folder. To grab single files instead, for example `curl -O https://data.waka.mx/days/2026-12-19/transactions.parquet`, check them against the manifest.
+
 ## Limits
 
 - It stores what the chain holds. The chain has no positions, no chat and no ordinary cargo; only killmails name a star system.
