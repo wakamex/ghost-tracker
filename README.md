@@ -20,13 +20,16 @@ cargo install --git https://github.com/wakamex/ghost-tracker
 
 ## Use
 
-Follow the chain, backfilling from the start of Cycle 8, until stopped:
+Start from the hourly mirror at https://data.waka.mx, then follow the chain live until stopped:
 
 ```sh
-ghost-tracker capture
+ghost-tracker seed      # downloads the whole cycle so far and checks every file, about 170 MB in two minutes
+ghost-tracker capture   # carries on from where the mirror's snapshot ends
 ```
 
-It reads the public Sui testnet [GraphQL](https://graphql.org/) endpoint and needs no account or key. It follows the chain about 40 checkpoints (10 seconds) behind the tip, and fills in older checkpoints between reads, pausing a second between pages so it stays well within the endpoint's rate limits. A full backfill of the first five days took about ten hours. Stop it at any time; it picks up where it left off.
+`capture` reads the public Sui testnet [GraphQL](https://graphql.org/) endpoint and needs no account or key. It follows the chain about 40 checkpoints (10 seconds) behind the tip, and fills in any checkpoints it is missing between reads, pausing a second between pages so it stays well within the endpoint's rate limits. Stop it at any time; it picks up where it left off.
+
+Without `seed`, `capture` backfills everything from the start of Cycle 8 itself, which took about ten hours for the first five days.
 
 ```sh
 ghost-tracker status                      # coverage, size and frozen days, as JSON
@@ -63,14 +66,7 @@ A mirror of the capture since Cycle 8 began is at https://data.waka.mx, refreshe
 - `partial/YYYY-MM-DD/*.parquet` is today so far, in the same format, replaced every hour and removed once the day is frozen.
 - `segments/*.parquet` and `index.sqlite` are what a capture needs to carry on from the mirror.
 
-To start your own capture from the mirror instead of backfilling from the chain:
-
-```sh
-ghost-tracker seed      # downloads and checks everything in the manifest, about 150 MB, in a minute or so
-ghost-tracker capture   # carries on from where the mirror's snapshot ends
-```
-
-`seed` needs an empty data folder. To grab single files instead, for example `curl -O https://data.waka.mx/days/2026-12-19/transactions.parquet`, check them against the manifest.
+`ghost-tracker seed` (see [Use](#use)) downloads all of it into an empty data folder. To grab single files instead, for example `curl -O https://data.waka.mx/days/2026-12-19/transactions.parquet`, check them against the manifest.
 
 ## Limits
 
