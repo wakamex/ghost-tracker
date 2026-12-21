@@ -1,0 +1,322 @@
+{
+ "note": "Synthetic segments covering the edge cases, and the files the original Python implementation of this capture froze them into; ghost-tracker must reproduce them exactly.",
+ "day": "2026-12-20",
+ "segments": [
+  {
+   "lo": 1000,
+   "hi": 1001,
+   "rows": [
+    {
+     "checkpoint": 1000,
+     "ts_ms": 1797724800000,
+     "digest": "d0",
+     "sender": "0xabc",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": "{\"x\":\"Cr\\u00e8che \\u2713\"}",
+     "events": "[[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::grid_fuel::FuelAdded\",{\"entity_id\":\"0xB\",\"amount\":\"5\",\"flag\":true,\"rate\":1.5,\"nested\":{\"a\":\"7\",\"b\":null},\"list\":[1,\"x\"],\"nothing\":null}],[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::thing::Wrapped<0x2::sui::SUI>\",{\"entity_id\":\"0xa\",\"draw_kind\":{\"@variant\":\"Elastic\"},\"name\":\"Cr\\u00e8che\"}]]"
+    },
+    {
+     "checkpoint": 1001,
+     "ts_ms": 1797724801000,
+     "digest": "d1",
+     "sender": "0xabc",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": "{\"x\":\"Cr\\u00e8che \\u2713\"}",
+     "events": "[[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::grid_fuel::FuelAdded\",{\"entity_id\":\"0xa\",\"amount\":\"0123\",\"flag\":false,\"rate\":2,\"nested\":{\"a\":\"8\"}}],[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::odd::Scalar\",\"just text\"]]"
+    }
+   ]
+  },
+  {
+   "lo": 1002,
+   "hi": 1003,
+   "rows": [
+    {
+     "checkpoint": 1002,
+     "ts_ms": 1797724802000,
+     "digest": "d2",
+     "sender": "0xabc",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": "{\"x\":\"Cr\\u00e8che \\u2713\"}",
+     "events": "[[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::grid_fuel::FuelAdded\",{\"entity_id\":null,\"amount\":\"1234567890123456789\",\"flag\":\"yes\",\"rate\":null,\"nested\":{\"a\":9,\"c\":[true]}}]]"
+    },
+    {
+     "checkpoint": 1003,
+     "ts_ms": 1797724803000,
+     "digest": "d3",
+     "sender": "0x87efada1ce85bf7fa6c7eff64355f7de19f7a67203897e002d2813f7f9c6e690",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": null,
+     "events": "[[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::grid_fuel::FuelAdded\",{\"entity_id\":\"0xc\",\"amount\":\"42\",\"extra\":\"1\"}],[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::odd::Scalar\",17]]"
+    }
+   ]
+  }
+ ],
+ "activity": [
+  [
+   "0xa",
+   29962080,
+   "grid_fuel::FuelAdded",
+   1
+  ],
+  [
+   "0xa",
+   29962080,
+   "thing::Wrapped:Elastic",
+   1
+  ],
+  [
+   "0xabc",
+   29962080,
+   "signed",
+   3
+  ],
+  [
+   "0xb",
+   29962080,
+   "grid_fuel::FuelAdded",
+   1
+  ],
+  [
+   "0xc",
+   29962080,
+   "grid_fuel::FuelAdded",
+   1
+  ]
+ ],
+ "files": {
+  "power.grid_fuel.FuelAdded.parquet": {
+   "columns": [
+    [
+     "tx",
+     "int64"
+    ],
+    [
+     "seq",
+     "int64"
+    ],
+    [
+     "entity_id",
+     "string"
+    ],
+    [
+     "amount",
+     "string"
+    ],
+    [
+     "flag",
+     "string"
+    ],
+    [
+     "rate",
+     "string"
+    ],
+    [
+     "nested.a",
+     "int64"
+    ],
+    [
+     "list",
+     "string"
+    ],
+    [
+     "nested.c",
+     "string"
+    ],
+    [
+     "extra",
+     "int64"
+    ]
+   ],
+   "rows": [
+    {
+     "tx": 0,
+     "seq": 0,
+     "entity_id": "0xB",
+     "amount": "5",
+     "flag": "true",
+     "rate": "1.5",
+     "nested.a": 7,
+     "list": "[1,\"x\"]",
+     "nested.c": null,
+     "extra": null
+    },
+    {
+     "tx": 1,
+     "seq": 0,
+     "entity_id": "0xa",
+     "amount": "0123",
+     "flag": "false",
+     "rate": "2",
+     "nested.a": 8,
+     "list": null,
+     "nested.c": null,
+     "extra": null
+    },
+    {
+     "tx": 3,
+     "seq": 0,
+     "entity_id": "0xc",
+     "amount": "42",
+     "flag": null,
+     "rate": null,
+     "nested.a": null,
+     "list": null,
+     "nested.c": null,
+     "extra": 1
+    },
+    {
+     "tx": 2,
+     "seq": 0,
+     "entity_id": null,
+     "amount": "1234567890123456789",
+     "flag": "yes",
+     "rate": null,
+     "nested.a": 9,
+     "list": null,
+     "nested.c": "[true]",
+     "extra": null
+    }
+   ]
+  },
+  "power.odd.Scalar.parquet": {
+   "columns": [
+    [
+     "tx",
+     "int64"
+    ],
+    [
+     "seq",
+     "int64"
+    ],
+    [
+     "value",
+     "string"
+    ]
+   ],
+   "rows": [
+    {
+     "tx": 1,
+     "seq": 1,
+     "value": "just text"
+    },
+    {
+     "tx": 3,
+     "seq": 1,
+     "value": "17"
+    }
+   ]
+  },
+  "power.thing.Wrapped.parquet": {
+   "columns": [
+    [
+     "tx",
+     "int64"
+    ],
+    [
+     "seq",
+     "int64"
+    ],
+    [
+     "entity_id",
+     "string"
+    ],
+    [
+     "draw_kind.@variant",
+     "string"
+    ],
+    [
+     "name",
+     "string"
+    ],
+    [
+     "type_args",
+     "string"
+    ]
+   ],
+   "rows": [
+    {
+     "tx": 0,
+     "seq": 1,
+     "entity_id": "0xa",
+     "draw_kind.@variant": "Elastic",
+     "name": "Crèche",
+     "type_args": "0x2::sui::SUI"
+    }
+   ]
+  },
+  "transactions.parquet": {
+   "columns": [
+    [
+     "checkpoint",
+     "int64"
+    ],
+    [
+     "ts_ms",
+     "int64"
+    ],
+    [
+     "digest",
+     "string"
+    ],
+    [
+     "sender",
+     "string"
+    ],
+    [
+     "status",
+     "string"
+    ],
+    [
+     "calls",
+     "string"
+    ],
+    [
+     "detail",
+     "string"
+    ]
+   ],
+   "rows": [
+    {
+     "checkpoint": 1000,
+     "ts_ms": 1797724800000,
+     "digest": "d0",
+     "sender": "0xabc",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": "{\"x\":\"Cr\\u00e8che \\u2713\"}"
+    },
+    {
+     "checkpoint": 1001,
+     "ts_ms": 1797724801000,
+     "digest": "d1",
+     "sender": "0xabc",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": "{\"x\":\"Cr\\u00e8che \\u2713\"}"
+    },
+    {
+     "checkpoint": 1002,
+     "ts_ms": 1797724802000,
+     "digest": "d2",
+     "sender": "0xabc",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": "{\"x\":\"Cr\\u00e8che \\u2713\"}"
+    },
+    {
+     "checkpoint": 1003,
+     "ts_ms": 1797724803000,
+     "digest": "d3",
+     "sender": "0x87efada1ce85bf7fa6c7eff64355f7de19f7a67203897e002d2813f7f9c6e690",
+     "status": "SUCCESS",
+     "calls": "[\"0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f::m::f\"]",
+     "detail": null
+    }
+   ]
+  }
+ }
+}
